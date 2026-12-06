@@ -44,3 +44,6 @@ header .brand{width:244px}header .brand img,footer .brand img{aspect-ratio:2113/
 .event-gallery .photo-carousel{width:calc(105.6% - 0px);max-width:1200px;position:relative;left:50%;transform:translateX(-50%);margin-left:0;margin-right:0}@media(max-width:650px){.event-gallery .photo-carousel{width:100%}}
 
 .tenant-art.has-photo>picture{display:block;width:100%;height:100%;min-height:0;flex:1}.tenant-card[data-tenant="4"] .photo{object-position:48% 95%}
+
+/* Align gallery cards with plain cards */
+.gallery-card .photo-carousel{margin-bottom:0}
