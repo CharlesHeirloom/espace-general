@@ -47,3 +47,18 @@ header .brand{width:244px}header .brand img,footer .brand img{aspect-ratio:2113/
 
 /* Align gallery cards with plain cards */
 .gallery-card .photo-carousel{margin-bottom:0}
+
+/* Mobile: show home page photos whole (no cropping) and use slightly smaller headings */
+@media(max-width:650px){
+.home-opening .hero-image,.pillar-photos .image,.pillar-photos.pair .image:nth-child(2){height:auto;margin-top:0}
+.home-opening .hero-image picture,.pillar-photos .image picture{display:block}
+.home-opening .hero-image .photo,.pillar-photos .image .photo{height:auto;object-fit:contain}
+.pillar-photo-grid{grid-template-columns:1fr;gap:12px}
+.hero-heading{font-size:11.5vw;margin:22px 0}
+h2{font-size:2.1rem}
+.pillar-intro h2{font-size:2rem}
+.pillar-copy h2{font-size:2.2rem;margin-bottom:14px}
+.pillar-copy h3{font-size:1.15rem}
+.venue-teaser p,.pillar-intro p{font-size:1rem}
+.tenant-line strong{font-size:1.2rem}
+}
