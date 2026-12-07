@@ -26,6 +26,9 @@ window.EG = {
   saboresGallery2:{"src": "assets/new/sabores-gallery-2.jpg", "position": "55% 61%", "alt": ["Cheese counter at Sabores Franceses", "Balcão de queijos da Sabores Franceses"], "color": "brightness(1.16) saturate(.9) contrast(1.03)"},
   saboresGallery3:{"src": "assets/new/sabores-gallery-3.jpg", "position": "50% 43%", "alt": ["Wine and rosé displays", "Expositores de vinho e rosé"], "color": "contrast(1.08) saturate(.91) brightness(1.02)"},
   saboresGallery4:{"src": "assets/new/sabores-gallery-4.jpg", "position": "50% 33%", "alt": ["French wine selection", "Seleção de vinhos franceses"], "color": "contrast(1.08) saturate(.92) brightness(1.02)"},
+  biggGallery1:{"src": "assets/new/bigg-gallery-1.jpg", "position": "50% 50%", "alt": ["Training floor at BIGG Cascais with kettlebells and cardio machines", "Zona de treino da BIGG Cascais com kettlebells e máquinas de cardio"]},
+  biggGallery2:{"src": "assets/new/bigg-gallery-2.jpg", "position": "50% 40%", "alt": ["BIGG Cascais reception and group training sign", "Receção da BIGG Cascais e sinal de treino de grupo"]},
+  biggGallery3:{"src": "assets/new/bigg-gallery-3.jpg", "position": "50% 55%", "alt": ["Green wall with medicine balls, dumbbells and weight plates at BIGG Cascais", "Parede verde com bolas medicinais, halteres e discos na BIGG Cascais"]},
   eventConcept1:{"src": "assets/new/events-concept-1.jpg", "position": "50% 50%", "alt": ["The space, styled — concept visual", "O espaço decorado — imagem conceptual"]},
   eventConcept2:{"src": "assets/new/events-concept-2.jpg", "position": "50% 50%", "alt": ["Birthday dinners & celebrations — concept visual", "Jantares de aniversário e celebrações — imagem conceptual"]},
   eventConcept3:{"src": "assets/new/events-concept-3.jpg", "position": "50% 50%", "alt": ["Dinner & dancing — concept visual", "Jantar e dança — imagem conceptual"]},
@@ -68,7 +71,7 @@ window.EG = {
  {name:'Lote 4 by Rory · Design',hours:["Mon–Sat 10:00–19:00", "Seg–Sáb 10:00–19:00"],cat:'shop',desc:['Design studio.','Estúdio de design.'],url:'https://www.byrory.com',photo:'design'},
  {name:'Sabores Franceses',gallery:["saboresGallery1", "saboresGallery2", "saboresGallery3", "saboresGallery4"],hours:["Tue–Sat 10:00–14:30 & 16:00–19:30", "Ter–Sáb 10:00–14:30 e 16:00–19:30"],cat:'dine',desc:['Wine, spirits and cheese shop','Loja de vinhos, bebidas espirituosas e queijos'],url:'https://www.instagram.com/sabo.resfranceses'},
  {name:'Prescription Pilates',hours:["Mon–Fri 06:45–14:00 & 16:00–21:00 · Sat–Sun 09:00–13:00", "Seg–Sex 06:45–14:00 e 16:00–21:00 · Sáb–Dom 09:00–13:00"],cat:'wellness',desc:['Dynamic Reformer Pilates','Pilates Reformer Dinâmico'],url:'https://www.prescription.pt',photo:'pilates'},
- {name:'BIGG Cascais',hours:["Mon–Fri 06:00–20:00 · Sat 09:00–13:00", "Seg–Sex 06:00–20:00 · Sáb 09:00–13:00"],cat:'wellness',desc:['Boutique fitness','Fitness boutique'],url:'https://bigg.fit'},
+ {name:'BIGG Cascais',gallery:["biggGallery1", "biggGallery2", "biggGallery3"],hours:["Mon–Fri 06:00–20:00 · Sat 09:00–13:00", "Seg–Sex 06:00–20:00 · Sáb 09:00–13:00"],cat:'wellness',desc:['Boutique fitness','Fitness boutique'],url:'https://bigg.fit'},
  {name:'Alinea',hours:["Opening spring 2027", "Abertura na primavera de 2027"],cat:'wellness',desc:['Oral care · Opening spring 2027.','Saúde oral · Abertura na primavera de 2027.'],url:'https://alinea.com.pt'},
  {name:'Regus HQ',email:'cascais.alcabideche@hq.com',phone:'210 124 530',hours:["24/7 office access", "Acesso aos escritórios 24 horas por dia"],cat:'work',desc:['Workspaces & office solutions.','Espaços de trabalho e soluções de escritório.'],url:'https://www.regus.com'}
  ],
