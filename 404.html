@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Espace General</title>
+<script>
+(function(){
+  var parts=location.pathname.replace(/^\/+|\/+$/g,'').split('/');
+  var lang=parts[0]==='pt'?'pt':'en';
+  var pages=['home','explore','work','events','hire','visit'];
+  var page=pages.indexOf(parts[1])>-1?parts[1]:'home';
+  location.replace('/#/'+lang+'/'+page);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+</head><body><p><a href="/">Espace General</a></p></body></html>
