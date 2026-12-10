@@ -3,10 +3,11 @@
 <script>
 (function(){
   var parts=location.pathname.replace(/^\/+|\/+$/g,'').split('/');
-  var lang=parts[0]==='pt'?'pt':'en';
-  var pages=['home','explore','work','events','hire','visit'];
-  var page=pages.indexOf(parts[1])>-1?parts[1]:'home';
-  location.replace('/#/'+lang+'/'+page);
+  var pt=parts[0]==='pt';
+  if(parts[0]==='pt'||parts[0]==='en')parts.shift();
+  var pages=['explore','work','events','hire','visit'];
+  var page=pages.indexOf(parts[0])>-1?parts[0]+'/':'';
+  location.replace((pt?'/pt/':'/')+page);
 })();
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
