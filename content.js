@@ -77,7 +77,7 @@ window.EG = {
  {name:'Prescription Pilates',gallery:["prescriptionGallery1", "prescriptionGallery2", "prescriptionGallery3", "prescriptionGallery4"],hours:["Mon–Fri 06:45–14:00 & 16:00–21:00 · Sat–Sun 09:00–13:00", "Seg–Sex 06:45–14:00 e 16:00–21:00 · Sáb–Dom 09:00–13:00"],cat:'wellness',desc:['Dynamic Reformer Pilates','Pilates Reformer Dinâmico'],url:'https://www.prescription.pt',photo:'pilates'},
  {name:'BIGG Cascais',gallery:["biggGallery1", "biggGallery2", "biggGallery3"],hours:["Mon–Fri 06:00–20:00 · Sat 09:00–13:00", "Seg–Sex 06:00–20:00 · Sáb 09:00–13:00"],cat:'wellness',desc:['Boutique fitness','Fitness boutique'],url:'https://bigg.fit/pt/home-port/'},
  {name:'Alinea',hours:["Opening spring 2027", "Abertura na primavera de 2027"],cat:'wellness',desc:['Oral care · Opening spring 2027.','Saúde oral · Abertura na primavera de 2027.'],url:'https://alinea.com.pt'},
- {name:'Regus HQ',email:'cascais.alcabideche@hq.com',phone:'210 124 530',hours:["24/7 office access", "Acesso aos escritórios 24 horas por dia"],cat:'work',desc:['Workspaces & office solutions.','Espaços de trabalho e soluções de escritório.'],url:'https://www.regus.com'}
+ {name:'Regus HQ',email:'cascais.alcabideche@hq.com',phone:'210 124 530',hours:["24/7 office access", "Acesso aos escritórios 24 horas por dia"],cat:'work',desc:['Workspaces & office solutions.','Espaços de trabalho e soluções de escritório.'],url:'https://www.regus.com/en/pt/8989'}
  ],
  categories:{all:['All','Tudo'],dine:['Food','Sabores'],shop:['Shops','Lojas'],wellness:['Wellness & fitness','Bem-estar & fitness'],work:['Work','Trabalhar']},
  copy:{

@@ -62,3 +62,10 @@ h2{font-size:2.1rem}
 .venue-teaser p,.pillar-intro p{font-size:1rem}
 .tenant-line strong{font-size:1.2rem}
 }
+
+/* Official website link on Explore cards: readable by search engines and screen readers, shown when focused with the keyboard */
+.card-website{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card-website:focus{position:static;width:auto;height:auto;clip:auto;display:inline-block;margin-top:12px}
+.tenant-card{position:relative}
+.tenant-card [data-tenant="3"] .photo{object-position:56% 84%}
+.tenant-card [data-tenant="4"] .photo{object-position:48% 95%}

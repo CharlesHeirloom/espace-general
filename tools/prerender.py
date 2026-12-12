@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate one static HTML file per page and language, plus sitemap.xml and robots.txt.
+"""Generate one static HTML file per page and language, with JSON-LD structured data,
+plus sitemap.xml, robots.txt and llms.txt.
 
 Run from the repo root after changing content.js or app.js:
     python3 tools/prerender.py
@@ -15,6 +16,128 @@ SITE = "https://espacegeneral.com"
 PAGES = ["home", "explore", "work", "events", "hire", "visit"]
 LANGS = ["en", "pt"]
 TEMPLATE = (ROOT / "tools" / "template.html").read_text()
+
+# ---------------------------------------------------------------------------
+# Verified facts for structured data (JSON-LD). Only add what has been confirmed.
+#  - Address and email: as published on this website.
+#  - Coordinates: Google Maps listing "Espace general" (place_id ChIJ8cfOC0PFHg0RU7zm4eTyu4w).
+#  - Open 24/7, free underground parking, CCTV + on-site guard, park: as published on this website.
+#  - SAME_AS: Espace General's own official social profiles. Empty until confirmed by the owner.
+# Business names, categories, descriptions, hours and websites come from content.js (window.EG.tenants).
+# ---------------------------------------------------------------------------
+import json
+FACTS = {
+    "name": "Espace General",
+    "alternateName": "Espace Général",
+    "email": "hello@espacegeneral.com",
+    "street": "Rua Hermenegildo Pulquério",
+    "postalCode": "2645-019",
+    "locality": "Alcabideche",
+    "region": "Cascais",
+    "country": "PT",
+    "lat": 38.7392165,
+    "lng": -9.388217,
+    "map": "https://www.google.com/maps/search/?api=1&query=Espace+General+Rua+Hermenegildo+Pulquerio+Alcabideche",
+}
+SAME_AS = []   # e.g. ["https://www.instagram.com/<official handle>/"]
+DESC = {
+    "en": "A contemporary shopping, dining, work and wellness destination in Alcabideche, Cascais, Portugal: restaurants, a grocery market, independent boutiques, Pilates, fitness and private offices, set around a park with free underground parking.",
+    "pt": "Um destino contemporâneo de compras, restauração, trabalho e bem-estar em Alcabideche, Cascais: restaurantes, mercearia, lojas independentes, Pilates, fitness e escritórios privados, junto a um jardim e com estacionamento subterrâneo gratuito.",
+}
+AMENITIES = {
+    "en": ["Free underground parking", "Open 24 hours, 7 days a week", "CCTV and on-site security guard 24/7", "Park and walking paths", "Event and pop-up space (275 m²)"],
+    "pt": ["Estacionamento subterrâneo gratuito", "Aberto 24 horas, todos os dias", "Videovigilância e vigilante no local 24 horas", "Jardim e caminhos pedonais", "Espaço para eventos e lojas pop-up (275 m²)"],
+}
+# Schema.org type per business (by name); falls back to the Explore category.
+TYPE_BY_NAME = {
+    "BARRO": "Restaurant",
+    "PUBLIC": "Restaurant",
+    "Heirloom Market": "GroceryStore",
+    "Lote 4 by Rory · Boutique": "ClothingStore",
+    "Lote 4 by Rory · Design": "HomeGoodsStore",
+    "Sabores Franceses": "LiquorStore",
+    "Prescription Pilates": "ExerciseGym",
+    "BIGG Cascais": "ExerciseGym",
+    "Alinea": "Dentist",
+    "Regus HQ": "LocalBusiness",
+}
+TYPE_BY_CAT = {"dine": "FoodEstablishment", "shop": "Store", "wellness": "HealthAndBeautyBusiness", "work": "LocalBusiness"}
+EXTRA_BY_NAME = {"PUBLIC": {"servesCuisine": "Pizza"}}
+DAY = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday", "Sun": "Sunday"}
+ORDER = list(DAY)
+
+def opening_hours(text):
+    """'Mon–Fri 08:30–18:00 · Sat 10:00–16:00' -> openingHoursSpecification list, or None if not parseable."""
+    specs = []
+    for seg in text.split("·"):
+        m = re.fullmatch(r"\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:[–-](Mon|Tue|Wed|Thu|Fri|Sat|Sun))?\s+(.+?)\s*", seg)
+        if not m: return None
+        a, b = ORDER.index(m[1]), ORDER.index(m[2] or m[1])
+        days = [DAY[d] for d in ORDER[a:b + 1]]
+        for rng in m[3].split("&"):
+            t = re.fullmatch(r"\s*(\d\d:\d\d)[–-](\d\d:\d\d)\s*", rng)
+            if not t: return None
+            specs.append({"@type": "OpeningHoursSpecification", "dayOfWeek": days, "opens": t[1], "closes": t[2]})
+    return specs or None
+
+def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+def address():
+    return {"@type": "PostalAddress", "streetAddress": FACTS["street"], "postalCode": FACTS["postalCode"],
+            "addressLocality": FACTS["locality"], "addressRegion": FACTS["region"], "addressCountry": FACTS["country"]}
+
+def structured_data(eg, page, lang, title, desc, url):
+    i = 1 if lang == "pt" else 0
+    place_id = SITE + "/#place"
+    abs_ = lambda u: u if u.startswith("http") else SITE + u
+    tenants = []
+    for t in eg["tenants"]:
+        typ = TYPE_BY_NAME.get(t["name"], TYPE_BY_CAT.get(t["cat"], "LocalBusiness"))
+        e = {"@type": typ, "@id": f"{SITE}/#{slug(t['name'])}", "name": t["name"],
+             "description": t["desc"][i].rstrip("."), "address": address(),
+             "containedInPlace": {"@id": place_id}}
+        u = t.get("url")
+        if u:
+            if "instagram.com" in u or "facebook.com" in u: e["sameAs"] = [u]
+            else: e["url"] = u
+        keys = t.get("gallery") or ([t["photo"]] if t.get("photo") else [])
+        if keys: e["image"] = [abs_(eg["photos"][k]["src"]) for k in keys if k in eg["photos"]]
+        hrs = opening_hours(t["hours"][0]) if t.get("hours") else None
+        if hrs: e["openingHoursSpecification"] = hrs
+        if t.get("phone"): e["telephone"] = "+351 " + t["phone"]
+        if t.get("email"): e["email"] = t["email"]
+        e.update(EXTRA_BY_NAME.get(t["name"], {}))
+        tenants.append(e)
+    center = {
+        "@type": "ShoppingCenter", "@id": place_id, "name": FACTS["name"], "alternateName": FACTS["alternateName"],
+        "url": SITE + "/", "description": DESC[lang], "email": FACTS["email"],
+        "slogan": "This must be the place.",
+        "logo": SITE + "/assets/sideways-logo.jpg",
+        "image": [SITE + "/assets/new/DSC07342.jpg", SITE + "/assets/DJI_20260521115933_0013_D.webp"],
+        "address": address(),
+        "geo": {"@type": "GeoCoordinates", "latitude": FACTS["lat"], "longitude": FACTS["lng"]},
+        "hasMap": FACTS["map"],
+        "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": list(DAY.values()), "opens": "00:00", "closes": "23:59"}],
+        "publicAccess": True, "isAccessibleForFree": True,
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in AMENITIES[lang]],
+        "containsPlace": [{"@id": e["@id"]} for e in tenants],
+    }
+    if SAME_AS: center["sameAs"] = SAME_AS
+    website = {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "Espace General",
+               "inLanguage": ["en", "pt-PT"], "publisher": {"@id": place_id}}
+    webpage = {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
+               "inLanguage": "pt-PT" if lang == "pt" else "en", "isPartOf": {"@id": SITE + "/#website"},
+               "about": {"@id": place_id}}
+    if page == "explore":
+        webpage["mainEntity"] = {"@type": "ItemList", "name": title, "numberOfItems": len(tenants),
+                                 "itemListElement": [{"@type": "ListItem", "position": n + 1, "item": {"@id": e["@id"]}} for n, e in enumerate(tenants)]}
+    if page != "home":
+        home = SITE + ("/pt/" if lang == "pt" else "/")
+        webpage["breadcrumb"] = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Espace General", "item": home},
+            {"@type": "ListItem", "position": 2, "name": title.split(" · ")[0], "item": url}]}
+    graph = {"@context": "https://schema.org", "@graph": [center, *tenants, website, webpage]}
+    return '<script type="application/ld+json">' + json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 def path(page, lang):
     return ("/pt" if lang == "pt" else "") + ("/" if page == "home" else f"/{page}/")
@@ -36,6 +159,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{srv.server_address[1]}"
 
 written = []
+pages_info = []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=None) if False else p.chromium.launch()
     for lang in LANGS:
@@ -43,8 +167,15 @@ with sync_playwright() as p:
             pg = b.new_page(viewport={"width": 1280, "height": 900})
             pg.goto(base + path(page, lang), wait_until="load")
             pg.wait_for_selector("#main h1")
+            info = pg.evaluate("""() => ({eg: window.EG, title: document.title,
+                desc: document.querySelector('meta[name=description]').content,
+                url: document.querySelector('link[rel=canonical]').href})""")
             html = "<!doctype html>\n" + pg.evaluate("document.documentElement.outerHTML")
             pg.close()
+            ld = structured_data(info["eg"], page, lang, info["title"], info["desc"], info["url"])
+            html = re.sub(r'<script type="application/ld\+json">.*?</script>', "", html, flags=re.S)
+            html = html.replace("</head>", ld + "</head>", 1)
+            pages_info.append((page, lang, info))
             out = ROOT / path(page, lang).strip("/") / "index.html" if path(page, lang) != "/" else ROOT / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(html)
@@ -74,5 +205,23 @@ for page in PAGES:
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
     'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
-(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n")
-print(f"wrote {len(written)} pages, sitemap.xml, robots.txt")
+BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Applebot", "DuckDuckBot"]
+robots = "".join(f"User-agent: {b}\n" for b in BOTS) + "Allow: /\nDisallow: /tools/\n\nUser-agent: *\nAllow: /\nDisallow: /tools/\n\n" + f"Sitemap: {SITE}/sitemap.xml\n"
+(ROOT / "robots.txt").write_text(robots)
+
+# llms.txt: a plain-text summary for AI assistants, built from the same data as the pages
+eg = next(info["eg"] for pg_, l, info in pages_info if l == "en")
+lines = ["# Espace General", "", f"> {DESC['en']}", "",
+         f"Address: {FACTS['street']}, {FACTS['postalCode']} {FACTS['locality']}, {FACTS['region']}, Portugal",
+         f"Email: {FACTS['email']}", "Open 24/7. Free underground parking. Individual business hours below.", "",
+         "## Pages", ""]
+for pg_, l, info in pages_info:
+    if l == "en": lines.append(f"- [{info['title']}]({info['url']}): {info['desc']}")
+lines += ["", "## Businesses at Espace General", ""]
+cats = eg["categories"]
+for t in eg["tenants"]:
+    link = f" — {t['url']}" if t.get("url") else ""
+    lines.append(f"- **{t['name']}** ({cats[t['cat']][0]}): {t['desc'][0].rstrip('.')}. Hours: {t['hours'][0]}{link}")
+lines += ["", "Portuguese version: " + SITE + "/pt/", ""]
+(ROOT / "llms.txt").write_text("\n".join(lines))
+print(f"wrote {len(written)} pages (with JSON-LD), sitemap.xml, robots.txt, llms.txt")
