@@ -19,10 +19,11 @@ TEMPLATE = (ROOT / "tools" / "template.html").read_text()
 
 # ---------------------------------------------------------------------------
 # Verified facts for structured data (JSON-LD). Only add what has been confirmed.
-#  - Address and email: as published on this website.
+#  - Address: confirmed by the owner (Rua Hermenegildo Pulquério 183–201, 2645-089). Email: as published on this website.
 #  - Coordinates: Google Maps listing "Espace general" (place_id ChIJ8cfOC0PFHg0RU7zm4eTyu4w).
 #  - Open 24/7, free underground parking, CCTV + on-site guard, park: as published on this website.
-#  - SAME_AS: Espace General's own official social profiles. Empty until confirmed by the owner.
+#  - SAME_AS: Espace General's official social profiles, confirmed by the owner.
+#  - Children's playground: opening 19 December 2026, confirmed by the owner (dated amenity below).
 # Business names, categories, descriptions, hours and websites come from content.js (window.EG.tenants).
 # ---------------------------------------------------------------------------
 import json
@@ -30,8 +31,8 @@ FACTS = {
     "name": "Espace General",
     "alternateName": "Espace Général",
     "email": "hello@espacegeneral.com",
-    "street": "Rua Hermenegildo Pulquério",
-    "postalCode": "2645-019",
+    "street": "Rua Hermenegildo Pulquério 183–201",
+    "postalCode": "2645-089",
     "locality": "Alcabideche",
     "region": "Cascais",
     "country": "PT",
@@ -39,7 +40,7 @@ FACTS = {
     "lng": -9.388217,
     "map": "https://www.google.com/maps/search/?api=1&query=Espace+General+Rua+Hermenegildo+Pulquerio+Alcabideche",
 }
-SAME_AS = []   # e.g. ["https://www.instagram.com/<official handle>/"]
+SAME_AS = ["https://www.instagram.com/espacegeneralnow/"]
 DESC = {
     "en": "A contemporary shopping, dining, work and wellness destination in Alcabideche, Cascais, Portugal: restaurants, a grocery market, independent boutiques, Pilates, fitness and private offices, set around a park with free underground parking.",
     "pt": "Um destino contemporâneo de compras, restauração, trabalho e bem-estar em Alcabideche, Cascais: restaurantes, mercearia, lojas independentes, Pilates, fitness e escritórios privados, junto a um jardim e com estacionamento subterrâneo gratuito.",
@@ -48,6 +49,7 @@ AMENITIES = {
     "en": ["Free underground parking", "Open 24 hours, 7 days a week", "CCTV and on-site security guard 24/7", "Park and walking paths", "Event and pop-up space (275 m²)"],
     "pt": ["Estacionamento subterrâneo gratuito", "Aberto 24 horas, todos os dias", "Videovigilância e vigilante no local 24 horas", "Jardim e caminhos pedonais", "Espaço para eventos e lojas pop-up (275 m²)"],
 }
+PLAYGROUND = {"from": "2026-12-19", "name": {"en": "Children's playground", "pt": "Parque infantil"}}
 # Schema.org type per business (by name); falls back to the Explore category.
 TYPE_BY_NAME = {
     "BARRO": "Restaurant",
@@ -119,7 +121,8 @@ def structured_data(eg, page, lang, title, desc, url):
         "hasMap": FACTS["map"],
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": list(DAY.values()), "opens": "00:00", "closes": "23:59"}],
         "publicAccess": True, "isAccessibleForFree": True,
-        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in AMENITIES[lang]],
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in AMENITIES[lang]]
+                          + [{"@type": "LocationFeatureSpecification", "name": PLAYGROUND["name"][lang], "value": True, "validFrom": PLAYGROUND["from"]}],
         "containsPlace": [{"@id": e["@id"]} for e in tenants],
     }
     if SAME_AS: center["sameAs"] = SAME_AS
@@ -205,7 +208,7 @@ for page in PAGES:
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
     'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
-BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Applebot", "DuckDuckBot"]
+BOTS = ["Googlebot", "Google-Extended", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "ClaudeBot", "Applebot", "Applebot-Extended", "DuckDuckBot"]
 robots = "".join(f"User-agent: {b}\n" for b in BOTS) + "Allow: /\nDisallow: /tools/\n\nUser-agent: *\nAllow: /\nDisallow: /tools/\n\n" + f"Sitemap: {SITE}/sitemap.xml\n"
 (ROOT / "robots.txt").write_text(robots)
 
@@ -213,7 +216,8 @@ robots = "".join(f"User-agent: {b}\n" for b in BOTS) + "Allow: /\nDisallow: /too
 eg = next(info["eg"] for pg_, l, info in pages_info if l == "en")
 lines = ["# Espace General", "", f"> {DESC['en']}", "",
          f"Address: {FACTS['street']}, {FACTS['postalCode']} {FACTS['locality']}, {FACTS['region']}, Portugal",
-         f"Email: {FACTS['email']}", "Open 24/7. Free underground parking. Individual business hours below.", "",
+         f"Email: {FACTS['email']}", "Open 24/7. Free underground parking. Children's playground opening 19 December 2026. Individual business hours below.", "",
+         "Instagram: " + ", ".join(SAME_AS), "",
          "## Pages", ""]
 for pg_, l, info in pages_info:
     if l == "en": lines.append(f"- [{info['title']}]({info['url']}): {info['desc']}")
