@@ -69,3 +69,7 @@ h2{font-size:2.1rem}
 .tenant-card{position:relative}
 .tenant-card [data-tenant="3"] .photo{object-position:56% 84%}
 .tenant-card [data-tenant="4"] .photo{object-position:48% 95%}
+
+/* Work page: photo slideshow fills the existing image area (same size as before) */
+.work-interior .photo-carousel{height:100%;margin-bottom:0}
+.work-interior .carousel-frame{height:100%}
